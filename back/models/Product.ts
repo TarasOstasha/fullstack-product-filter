@@ -42,7 +42,7 @@ Product.init(
   {
     sequelize,
     modelName: 'Product',
-    tableName: 'Products',
+    tableName: 'products',
     underscored: true,
     timestamps: true,
   },

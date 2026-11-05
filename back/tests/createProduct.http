@@ -1,0 +1,30 @@
+### Create Product
+POST http://localhost:5000/products HTTP/1.1
+Content-Type: application/json
+
+{
+  "name": "Trade Show Display New",
+  "price": "699.99"
+}
+
+
+### 422 {Product}
+POST http://localhost:5000/products HTTP/1.1
+Content-Type: application/json
+
+{
+    "name": "Banner Stand",
+}
+### 400 {Product}
+POST http://localhost:5000/products
+Content-Type: application/json
+
+{
+  "name": "",
+  "price": "-50",
+  "description": "Test"
+}
+
+
+### Get All Products
+GET http://localhost:5000/products HTTP/1.1     
