@@ -1,10 +1,15 @@
 import Product from '../models/Product.js';
 import type { CreateProductData } from '../validators/productSchema.js';
 
-
-
-export const findAllProducts = async () => {
-  return await Product.findAll();
+export const findAllProducts = async (limit: number, offset: number) => {
+  return await Product.findAndCountAll({
+    limit,
+    offset,
+    order: [
+      ['createdAt', 'ASC'],
+      ['id', 'ASC'],
+    ],
+  });
 };
 
 export const createProduct = async (productData: CreateProductData) => {
@@ -21,11 +26,14 @@ export const deleteProductById = async (id: string) => {
   });
 };
 
-export const updateProductById = async (id: string, productData: Partial<CreateProductData>) => {
+export const updateProductById = async (
+  id: string,
+  productData: Partial<CreateProductData>,
+) => {
   const product = await Product.findByPk(id);
   if (!product) {
     return null;
   }
 
   return await product.update(productData);
-}
+};

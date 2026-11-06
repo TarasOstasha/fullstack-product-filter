@@ -13,11 +13,18 @@ export const getProducts = async (
   next: NextFunction,
 ) => {
   try {
-    const products = await getAllProducts();
+    const { page, limit, offset } = res.locals.pagination;
+    const { count, rows: products } = await getAllProducts(limit, offset);
 
     res.status(200).json({
-      message: 'Products endpoint is working',
+      message: 'Products fetched successfully',
       data: products,
+      pagination: {
+        page,
+        limit,
+        total: count,
+        totalPages: Math.ceil(count / limit),
+      },
     });
   } catch (error) {
     next(error);
@@ -117,4 +124,4 @@ export const updateProductById = async (
   } catch (error) {
     next(error);
   }
-};  
+};

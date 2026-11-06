@@ -102,4 +102,24 @@ Content-Type: application/json
   "price": "-50"
 }
 
+### 200
+GET http://localhost:5000/products?page=2&limit=10
 
+
+### Page 1 — Expect 2 products
+GET http://localhost:5000/products?page=1&limit=2
+
+### Page 2 — Expect 1 product
+GET http://localhost:5000/products?page=2&limit=2
+
+### Default pagination — Expect up to 10 products
+GET http://localhost:5000/products
+
+### Invalid page — Expect 400
+GET http://localhost:5000/products?page=-1&limit=10
+
+### Invalid limit — Expect 400
+GET http://localhost:5000/products?page=1&limit=1000
+
+### Invalid text — Expect 400
+GET http://localhost:5000/products?page=abc
