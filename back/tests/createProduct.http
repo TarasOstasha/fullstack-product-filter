@@ -26,8 +26,80 @@ Content-Type: application/json
 }
 
 
-#### 200 {Product}
+#### 200 {get Product}
 GET http://localhost:5000/products/1
+
+### Product Not Found
+GET http://localhost:5000/products/999999
+
+### Invalid Product ID
+GET http://localhost:5000/products/abc
 
 ### Get All Products
 GET http://localhost:5000/products HTTP/1.1     
+
+### 204 {delete Product}
+DELETE http://localhost:5000/products/4
+
+### Test 2 — Delete same product again (404)
+DELETE http://localhost:5000/products/4
+
+### Test 3 — Invalid ID: letters (400)
+DELETE http://localhost:5000/products/abc
+
+### Test 4 — Invalid ID: negative number (400)
+DELETE http://localhost:5000/products/-5
+
+### Test 5 — Invalid ID: decimal (400)
+DELETE http://localhost:5000/products/1.5
+
+### Test 6 — Product does not exist (404)
+DELETE http://localhost:5000/products/999999
+
+
+### Update existing product
+PUT http://localhost:5000/products/3
+Content-Type: application/json
+
+{
+  "name": "Updated Banner Stand",
+  "price": "299.99"
+}
+
+
+### 1. Product doesn't exist — expect 404
+PUT http://localhost:5000/products/999999
+Content-Type: application/json
+
+{
+  "name": "Test Product",
+  "price": "100.00"
+}
+
+### 2. Invalid ID — expect 400
+PUT http://localhost:5000/products/abc
+Content-Type: application/json
+
+{
+  "name": "Test Product",
+  "price": "100.00"
+}
+
+### 3. Missing price — expect 400
+PUT http://localhost:5000/products/3
+Content-Type: application/json
+
+{
+  "name": "Test Product"
+}
+
+### 4. Negative price — expect 400
+PUT http://localhost:5000/products/3
+Content-Type: application/json
+
+{
+  "name": "Test Product",
+  "price": "-50"
+}
+
+

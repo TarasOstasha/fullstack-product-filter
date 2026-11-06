@@ -1,4 +1,4 @@
-import { findAllProducts, createProduct, getProductById } from '../repositories/productRepository.js';
+import { findAllProducts, createProduct, getProductById, deleteProductById, updateProductById } from '../repositories/productRepository.js';
 import type { CreateProductData } from '../validators/productSchema.js';
 
 
@@ -11,6 +11,14 @@ export const createNewProduct = (productData: CreateProductData) => {
   return createProduct(productData);
 };
 
-export const getMSingleProductById = (id: any) => {
+export const getMSingleProductById = (id: string) => {
   return getProductById(id);
 } 
+
+export const deleteSingleProductById = (id: string) => {
+  return deleteProductById(id);
+}
+
+export const updateSingleProductById = (id: string, productData: Partial<CreateProductData>) => {
+  return updateProductById(id, productData);
+}

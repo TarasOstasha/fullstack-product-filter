@@ -1,5 +1,11 @@
 import type { Request, Response, NextFunction } from 'express';
-import { getAllProducts, createNewProduct, getMSingleProductById } from '../services/productService.js';
+import {
+  getAllProducts,
+  createNewProduct,
+  getMSingleProductById,
+  deleteSingleProductById,
+  updateSingleProductById,
+} from '../services/productService.js';
 
 export const getProducts = async (
   req: Request,
@@ -19,7 +25,7 @@ export const getProducts = async (
 };
 
 export const createProduct = async (
-  req: Request, 
+  req: Request,
   res: Response,
   next: NextFunction,
 ) => {
@@ -29,7 +35,7 @@ export const createProduct = async (
 
     res.status(201).json({
       message: 'Product created successfully',
-      data: product
+      data: product,
     });
   } catch (error) {
     next(error);
@@ -37,19 +43,78 @@ export const createProduct = async (
 };
 
 export const getProductById = async (
-  req: Request,
-  res: Response, 
+  req: Request<{ id: string }>,
+  res: Response,
   next: NextFunction,
 ) => {
   try {
     const { id } = req.params;
+
     const product = await getMSingleProductById(id);
+    if (!product) {
+      res.status(404).json({
+        message: 'Product not found',
+      });
+      return;
+    }
 
     res.status(200).json({
       message: 'Product found successfully',
-      data: product
+      data: product,
     });
   } catch (error) {
     next(error);
-  } 
-}
+  }
+};
+
+export const deleteProductById = async (
+  req: Request<{ id: string }>,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { id } = req.params;
+
+    const deletedCount = await deleteSingleProductById(id);
+
+    if (deletedCount === 0) {
+      res.status(404).json({
+        message: 'Product not found',
+      });
+      return;
+    }
+
+    res.status(204).json({
+      message: 'Product deleted successfully',
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const updateProductById = async (
+  req: Request<{ id: string }>,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { id } = req.params;
+    const { name, price } = req.body;
+
+    const updatedProduct = await updateSingleProductById(id, { name, price });
+
+    if (!updatedProduct) {
+      res.status(404).json({
+        message: 'Product not found',
+      });
+      return;
+    }
+
+    res.status(200).json({
+      message: 'Product updated successfully',
+      data: updatedProduct,
+    });
+  } catch (error) {
+    next(error);
+  }
+};  

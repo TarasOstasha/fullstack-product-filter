@@ -2,12 +2,19 @@ import type { Request, Response, NextFunction } from 'express';
 import type { AnyObjectSchema } from 'yup';
 import { ValidationError } from 'yup';
 
-export const validateRequest = (schema: AnyObjectSchema) => {
+export const validateRequest = (
+  schema: AnyObjectSchema,
+  source: 'body' | 'params' = 'body',
+) => {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
-      req.body = await schema.validate(req.body, {
+      const validated = await schema.validate(req[source], {
         abortEarly: false,
       });
+
+      if (source === 'body') {
+        req.body = validated;
+      }
 
       next();
     } catch (error) {

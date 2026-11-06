@@ -19,3 +19,15 @@ export const createProductSchema = yup
 
 
   export type CreateProductData = yup.InferType<typeof createProductSchema>;
+
+  export const productIdSchema = yup.object({
+  id: yup
+    .string()
+    .required('Product ID is required')
+    .matches(/^[1-9]\d*$/, 'Invalid product ID')
+    .test(
+      'safe-integer',
+      'Invalid product ID',
+      (value) => Number.isSafeInteger(Number(value)),
+    ),
+});
