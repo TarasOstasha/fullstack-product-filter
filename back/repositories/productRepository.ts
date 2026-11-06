@@ -10,3 +10,7 @@ export const findAllProducts = async () => {
 export const createProduct = async (productData: CreateProductData) => {
   return await Product.create(productData);
 };
+
+export const getProductById = async (id: number) => {
+  return await Product.findByPk(id);
+};

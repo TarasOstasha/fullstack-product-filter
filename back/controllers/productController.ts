@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from 'express';
-import { getAllProducts, createNewProduct } from '../services/productService.js';
+import { getAllProducts, createNewProduct, getMSingleProductById } from '../services/productService.js';
 
 export const getProducts = async (
   req: Request,
@@ -36,3 +36,20 @@ export const createProduct = async (
   }
 };
 
+export const getProductById = async (
+  req: Request,
+  res: Response, 
+  next: NextFunction,
+) => {
+  try {
+    const { id } = req.params;
+    const product = await getMSingleProductById(id);
+
+    res.status(200).json({
+      message: 'Product found successfully',
+      data: product
+    });
+  } catch (error) {
+    next(error);
+  } 
+}

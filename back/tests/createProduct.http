@@ -26,5 +26,8 @@ Content-Type: application/json
 }
 
 
+#### 200 {Product}
+GET http://localhost:5000/products/1
+
 ### Get All Products
 GET http://localhost:5000/products HTTP/1.1     
