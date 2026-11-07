@@ -1,12 +1,12 @@
 import Product from '../models/Product.js';
 import type { CreateProductData } from '../validators/productSchema.js';
 
-export const findAllProducts = async (limit: number, offset: number) => {
+export const findAllProducts = async (limit: number, offset: number, sortBy: string, order: string) => {
   return await Product.findAndCountAll({
     limit,
     offset,
     order: [
-      ['createdAt', 'ASC'],
+      [sortBy, order.toUpperCase()],
       ['id', 'ASC'],
     ],
   });

@@ -8,12 +8,14 @@ export const paginate = async (
   next: NextFunction,
 ) => {
   try {
-    const { page, limit } = await paginationSchema.validate(req.query);
+    const { page, limit, sortBy, order } = await paginationSchema.validate(req.query);
 
     res.locals.pagination = {
       page,
       limit,
       offset: (page - 1) * limit,
+      sortBy,
+      order,
     };
 
     next();

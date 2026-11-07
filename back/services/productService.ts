@@ -3,8 +3,8 @@ import type { CreateProductData } from '../validators/productSchema.js';
 
 
 
-export const getAllProducts = (limit: number, offset: number) => {
-  return findAllProducts(limit, offset);
+export const getAllProducts = (limit: number, offset: number, sortBy: string, order: string) => {
+  return findAllProducts(limit, offset, sortBy, order);
 };
 
 export const createNewProduct = (productData: CreateProductData) => {
