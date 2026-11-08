@@ -1,4 +1,3 @@
-
 import { httpClient } from './client';
 import type { Product } from '../types/product';
 
@@ -18,7 +17,9 @@ export const getProducts = async (
   page: number,
   minPrice: number,
   maxPrice: number,
-  signal?: AbortSignal
+  sortBy: string,
+  order: string,
+  signal?: AbortSignal,
 ): Promise<ProductsResponse> => {
   const response = await httpClient.get<ProductsResponse>('/products', {
     params: {
@@ -27,10 +28,11 @@ export const getProducts = async (
       limit: 12,
       minPrice,
       maxPrice,
+      sortBy,
+      order,
     },
     signal,
   });
 
   return response.data;
 };
-

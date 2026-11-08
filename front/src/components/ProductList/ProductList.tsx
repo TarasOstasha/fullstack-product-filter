@@ -7,6 +7,7 @@ import axios from 'axios';
 import { Pagination } from '@mantine/core';
 import { RangeSlider } from '@mantine/core';
 import { Image } from '@mantine/core';
+import { Select } from '@mantine/core';
 
 import {
   Container,
@@ -27,6 +28,8 @@ export const ProductList = () => {
   const [appliedPriceRange, setAppliedPriceRange] = useState<[number, number]>([
     10, 5000,
   ]);
+  const [sortBy, setSortBy] = useState('createdAt:desc');
+  const [sortField, sortOrder] = sortBy.split(':');
 
   useEffect(() => {
     const controller = new AbortController();
@@ -38,6 +41,8 @@ export const ProductList = () => {
           page,
           appliedPriceRange[0],
           appliedPriceRange[1],
+          sortField,
+          sortOrder,
           controller.signal,
         );
 
@@ -52,7 +57,7 @@ export const ProductList = () => {
     fetchProducts();
 
     return () => controller.abort();
-  }, [debouncedSearch, page, appliedPriceRange]);
+  }, [debouncedSearch, page, appliedPriceRange, sortField, sortOrder]);
 
   console.log(products);
 
@@ -80,6 +85,23 @@ export const ProductList = () => {
         minRange={0}
         mb="xl"
       />
+      <Select
+        label="Sort products"
+        data={[
+          { value: 'createdAt:desc', label: 'Newest first' },
+          { value: 'price:asc', label: 'Price: Low to High' },
+          { value: 'price:desc', label: 'Price: High to Low' },
+          { value: 'name:asc', label: 'Name: A to Z' },
+        ]}
+        value={sortBy}
+        onChange={(value) => {
+          if (value) {
+            setSortBy(value);
+            setPage(1);
+          }
+        }}
+        mb="lg"
+      />
       <Title order={1} c="dark" mb="lg">
         Products
       </Title>
@@ -101,9 +123,7 @@ export const ProductList = () => {
               />
             </Card.Section>
             <Text mt="md">{product.name}</Text>
-            <Text c="dimmed">
-              ${product.price}
-            </Text>
+            <Text c="dimmed">${product.price}</Text>
           </Card>
         ))}
       </SimpleGrid>
