@@ -1,10 +1,23 @@
 import Product from '../models/Product.js';
 import type { CreateProductData } from '../validators/productSchema.js';
+import { Op } from 'sequelize';
 
-export const findAllProducts = async (limit: number, offset: number, sortBy: string, order: string) => {
+export const findAllProducts = async (
+  limit: number, 
+  offset: number, 
+  sortBy: string, 
+  order: string, 
+  minPrice?: number, 
+  maxPrice?: number) => {
   return await Product.findAndCountAll({
     limit,
     offset,
+    where: {
+      price: {
+        ...(minPrice !== undefined && { [Op.gte]: minPrice }),
+        ...(maxPrice !== undefined && { [Op.lte]: maxPrice }),
+      },
+    },
     order: [
       [sortBy, order.toUpperCase()],
       ['id', 'ASC'],

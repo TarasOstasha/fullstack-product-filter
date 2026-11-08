@@ -123,3 +123,47 @@ GET http://localhost:5000/products?page=1&limit=1000
 
 ### Invalid text — Expect 400
 GET http://localhost:5000/products?page=abc
+
+
+### Price ascending
+GET http://localhost:5000/products?sortBy=price&order=asc
+
+### Name ascending
+GET http://localhost:5000/products?sortBy=name&order=asc
+
+### Creation date descending
+GET http://localhost:5000/products?sortBy=createdAt&order=desc
+
+### Invalid sorting field — expect 400
+GET http://localhost:5000/products?sortBy=password
+
+### Invalid direction — expect 400
+GET http://localhost:5000/products?sortBy=price&order=random
+
+### Sorting with pagination
+GET http://localhost:5000/products?page=2&limit=2&sortBy=price&order=desc
+
+### {200}
+GET http://localhost:5000/products?minPrice=100&maxPrice=200
+
+#### {200}
+GET http://localhost:5000/products?minPrice=500&maxPrice=100
+
+### Invalid price range — expect 400
+GET http://localhost:5000/products?minPrice=500&maxPrice=100
+
+
+### 1. Minimum price only — expect 1 product
+GET http://localhost:5000/products?minPrice=200
+
+### 2. Maximum price only — expect 2 products
+GET http://localhost:5000/products?maxPrice=200
+
+### 3. Exact price boundaries — expect 2 products
+GET http://localhost:5000/products?minPrice=150&maxPrice=150
+
+### 4. Combine filtering, sorting, pagination
+GET http://localhost:5000/products?minPrice=100&maxPrice=300&sortBy=price&order=desc&page=1&limit=2
+
+### 5. Second page with the same filters
+GET http://localhost:5000/products?minPrice=100&maxPrice=300&sortBy=price&order=desc&page=2&limit=2

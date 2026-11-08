@@ -13,8 +13,8 @@ export const getProducts = async (
   next: NextFunction,
 ) => {
   try {
-    const { page, limit, offset, sortBy, order } = res.locals.pagination;
-    const { count, rows: products } = await getAllProducts(limit, offset, sortBy, order);
+    const { page, limit, offset, sortBy, order, maxPrice, minPrice } = res.locals.pagination;
+    const { count, rows: products } = await getAllProducts(limit, offset, sortBy, order, minPrice, maxPrice);
 
     res.status(200).json({
       message: 'Products fetched successfully',

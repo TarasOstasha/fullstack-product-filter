@@ -11,4 +11,20 @@ export const paginationSchema = yup.object({
     .default('createdAt'),
 
   order: yup.string().oneOf(['asc', 'desc']).default('desc'),
-});
+
+  minPrice: yup.number().min(0).optional(),
+
+  maxPrice: yup.number().min(0).optional(),
+  
+
+}) .test(
+    'price-range',
+    'minPrice cannot be greater than maxPrice',
+    (values) => {
+      if (values.minPrice === undefined || values.maxPrice === undefined) {
+        return true;
+      }
+
+      return values.minPrice <= values.maxPrice;
+    },
+  );
