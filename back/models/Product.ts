@@ -1,6 +1,9 @@
-
 import { Model, DataTypes } from 'sequelize';
-import type { InferAttributes, InferCreationAttributes, CreationOptional, } from 'sequelize';
+import type {
+  InferAttributes,
+  InferCreationAttributes,
+  CreationOptional,
+} from 'sequelize';
 
 import sequelize from '../config/config.js';
 
@@ -11,6 +14,7 @@ class Product extends Model<
   declare id: CreationOptional<number>;
   declare name: string;
   declare price: string;
+  declare image_url: string;
   declare createdAt: CreationOptional<Date>;
   declare updatedAt: CreationOptional<Date>;
 }
@@ -28,6 +32,10 @@ Product.init(
     },
     price: {
       type: DataTypes.DECIMAL,
+      allowNull: false,
+    },
+    image_url: {
+      type: DataTypes.STRING,
       allowNull: false,
     },
     createdAt: {
