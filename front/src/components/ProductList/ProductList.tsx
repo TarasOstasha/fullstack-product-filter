@@ -4,7 +4,7 @@ import type { Product } from '../../types/product';
 import { useDebouncedValue } from '@mantine/hooks';
 import styles from './ProductList.module.scss';
 import axios from 'axios';
-
+  import { Pagination } from '@mantine/core';
 
 import {
   Container,
@@ -19,14 +19,23 @@ export const ProductList = () => {
   const [products, setProducts] = useState<Product[]>([]);
   const [search, setSearch] = useState('');
   const [debouncedSearch] = useDebouncedValue(search, 400);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+
 
   useEffect(() => {
     const controller = new AbortController();
 
     const fetchProducts = async () => {
       try {
-        const response = await getProducts(debouncedSearch, controller.signal);
+        const response = await getProducts(
+          debouncedSearch,
+          page,
+          controller.signal,
+        );
+
         setProducts(response.data);
+        setTotalPages(response.pagination.totalPages);
       } catch (error) {
         if (axios.isCancel(error)) return;
         console.error('Error fetching products:', error);
@@ -34,8 +43,9 @@ export const ProductList = () => {
     };
 
     fetchProducts();
+
     return () => controller.abort();
-  }, [debouncedSearch]);
+  }, [debouncedSearch, page]);
 
   console.log(products);
 
@@ -64,6 +74,7 @@ export const ProductList = () => {
           </Card>
         ))}
       </SimpleGrid>
+      <Pagination total={totalPages} value={page} onChange={setPage} mt="xl" />
     </Container>
   );
 };
