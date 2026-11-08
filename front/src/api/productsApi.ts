@@ -12,15 +12,27 @@ export interface ProductsResponse {
   };
 }
 
-export const getProducts = async (
-  search: string,
-  page: number,
-  minPrice: number,
-  maxPrice: number,
-  sortBy: string,
-  order: string,
-  signal?: AbortSignal,
-): Promise<ProductsResponse> => {
+export interface GetProductsParams {
+  search: string;
+  page: number;
+  minPrice: number;
+  maxPrice: number;
+  sortBy: string;
+  order: string;
+  signal?: AbortSignal;
+}
+
+
+
+export const getProducts = async ({
+  search,
+  page,
+  minPrice,
+  maxPrice,
+  sortBy,
+  order,
+  signal,
+}: GetProductsParams): Promise<ProductsResponse> => {
   const response = await httpClient.get<ProductsResponse>('/products', {
     params: {
       search,

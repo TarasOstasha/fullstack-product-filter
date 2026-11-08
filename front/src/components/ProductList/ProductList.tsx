@@ -36,15 +36,15 @@ export const ProductList = () => {
 
     const fetchProducts = async () => {
       try {
-        const response = await getProducts(
-          debouncedSearch,
+        const response = await getProducts({
+          search: debouncedSearch,
           page,
-          appliedPriceRange[0],
-          appliedPriceRange[1],
-          sortField,
-          sortOrder,
-          controller.signal,
-        );
+          minPrice: appliedPriceRange[0],
+          maxPrice: appliedPriceRange[1],
+          sortBy: sortField,
+          order: sortOrder,
+          signal: controller.signal,
+        });
 
         setProducts(response.data);
         setTotalPages(response.pagination.totalPages);
