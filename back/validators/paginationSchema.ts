@@ -15,6 +15,12 @@ export const paginationSchema = yup.object({
   minPrice: yup.number().min(0).optional(),
 
   maxPrice: yup.number().min(0).optional(),
+
+  search: yup
+  .string()
+  .trim()
+  .max(100)
+  .optional(),
   
 
 }) .test(

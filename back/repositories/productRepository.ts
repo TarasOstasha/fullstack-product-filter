@@ -3,20 +3,29 @@ import type { CreateProductData } from '../validators/productSchema.js';
 import { Op } from 'sequelize';
 
 export const findAllProducts = async (
-  limit: number, 
-  offset: number, 
-  sortBy: string, 
-  order: string, 
-  minPrice?: number, 
-  maxPrice?: number) => {
+  limit: number,
+  offset: number,
+  sortBy: string,
+  order: string,
+  minPrice?: number,
+  maxPrice?: number,
+  search?: string,
+) => {
   return await Product.findAndCountAll({
     limit,
     offset,
     where: {
-      price: {
-        ...(minPrice !== undefined && { [Op.gte]: minPrice }),
-        ...(maxPrice !== undefined && { [Op.lte]: maxPrice }),
-      },
+      ...(search && {
+        name: {
+          [Op.iLike]: `%${search}%`,
+        },
+      }),
+      ...((minPrice !== undefined || maxPrice !== undefined) && {
+        price: {
+          ...(minPrice !== undefined && { [Op.gte]: minPrice }),
+          ...(maxPrice !== undefined && { [Op.lte]: maxPrice }),
+        },
+      }),
     },
     order: [
       [sortBy, order.toUpperCase()],

@@ -167,3 +167,17 @@ GET http://localhost:5000/products?minPrice=100&maxPrice=300&sortBy=price&order=
 
 ### 5. Second page with the same filters
 GET http://localhost:5000/products?minPrice=100&maxPrice=300&sortBy=price&order=desc&page=2&limit=2
+
+
+### Search (expect 3 products)
+GET http://localhost:5000/products?search=banner
+
+### Case-insensitive (expect 3 products)
+GET http://localhost:5000/products?search=BANNER
+
+### Search + minimum price (expect 1 product)
+GET http://localhost:5000/products?search=banner&minPrice=200
+
+### No matches (expect 0 products)
+GET http://localhost:5000/products?search=nonexistent
+
