@@ -16,6 +16,8 @@ export interface ProductsResponse {
 export const getProducts = async (
   search: string,
   page: number,
+  minPrice: number,
+  maxPrice: number,
   signal?: AbortSignal
 ): Promise<ProductsResponse> => {
   const response = await httpClient.get<ProductsResponse>('/products', {
@@ -23,6 +25,8 @@ export const getProducts = async (
       search,
       page,
       limit: 12,
+      minPrice,
+      maxPrice,
     },
     signal,
   });

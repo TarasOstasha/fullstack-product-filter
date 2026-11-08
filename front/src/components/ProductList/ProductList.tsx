@@ -4,7 +4,9 @@ import type { Product } from '../../types/product';
 import { useDebouncedValue } from '@mantine/hooks';
 import styles from './ProductList.module.scss';
 import axios from 'axios';
-  import { Pagination } from '@mantine/core';
+import { Pagination } from '@mantine/core';
+import { RangeSlider } from '@mantine/core';
+import { Image } from '@mantine/core';
 
 import {
   Container,
@@ -21,7 +23,10 @@ export const ProductList = () => {
   const [debouncedSearch] = useDebouncedValue(search, 400);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-
+  const [priceRange, setPriceRange] = useState<[number, number]>([10, 5000]);
+  const [appliedPriceRange, setAppliedPriceRange] = useState<[number, number]>([
+    10, 5000,
+  ]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -31,6 +36,8 @@ export const ProductList = () => {
         const response = await getProducts(
           debouncedSearch,
           page,
+          appliedPriceRange[0],
+          appliedPriceRange[1],
           controller.signal,
         );
 
@@ -45,7 +52,7 @@ export const ProductList = () => {
     fetchProducts();
 
     return () => controller.abort();
-  }, [debouncedSearch, page]);
+  }, [debouncedSearch, page, appliedPriceRange]);
 
   console.log(products);
 
@@ -54,8 +61,24 @@ export const ProductList = () => {
       <TextInput
         placeholder="Search products..."
         value={search}
-        onChange={(event) => setSearch(event.currentTarget.value)}
+        onChange={(event) => {
+          setSearch(event.currentTarget.value);
+          setPage(1);
+        }}
         mb="lg"
+      />
+      <RangeSlider
+        min={10}
+        max={5000}
+        step={10}
+        value={priceRange}
+        onChange={setPriceRange}
+        onChangeEnd={(value) => {
+          setAppliedPriceRange(value);
+          setPage(1);
+        }}
+        minRange={0}
+        mb="xl"
       />
       <Title order={1} c="dark" mb="lg">
         Products
@@ -69,8 +92,18 @@ export const ProductList = () => {
             radius="md"
             withBorder
           >
-            <Text>{product.name}</Text>
-            <Text>{product.price}</Text>
+            <Card.Section>
+              <Image
+                src={product.image_url}
+                alt={product.name}
+                h={180}
+                fit="cover"
+              />
+            </Card.Section>
+            <Text mt="md">{product.name}</Text>
+            <Text c="dimmed">
+              ${product.price}
+            </Text>
           </Card>
         ))}
       </SimpleGrid>
