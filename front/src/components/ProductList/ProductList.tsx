@@ -8,6 +8,8 @@ import { Pagination } from '@mantine/core';
 import { RangeSlider } from '@mantine/core';
 import { Image } from '@mantine/core';
 import { Select } from '@mantine/core';
+import { Loader } from '@mantine/core';
+import { Alert } from '@mantine/core';
 
 import {
   Container,
@@ -30,12 +32,16 @@ export const ProductList = () => {
   ]);
   const [sortBy, setSortBy] = useState('createdAt:desc');
   const [sortField, sortOrder] = sortBy.split(':');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
 
     const fetchProducts = async () => {
       try {
+        setError(null);
+        setLoading(true);
         const response = await getProducts({
           search: debouncedSearch,
           page,
@@ -51,6 +57,13 @@ export const ProductList = () => {
       } catch (error) {
         if (axios.isCancel(error)) return;
         console.error('Error fetching products:', error);
+        if (!controller.signal.aborted) {
+          setError('Failed to load products. Please try again.');
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     };
 
@@ -63,6 +76,17 @@ export const ProductList = () => {
 
   return (
     <Container>
+      {!loading && !error && products.length === 0 && (
+        <Text c="dimmed" ta="center" mt="xl">
+          No products found. Try adjusting your filters.
+        </Text>
+      )}
+      {error && (
+        <Alert color="red" title="Something went wrong">
+          {error}
+        </Alert>
+      )}
+      {loading && <Loader />}
       <TextInput
         placeholder="Search products..."
         value={search}
