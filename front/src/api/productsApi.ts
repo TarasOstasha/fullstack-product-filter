@@ -13,7 +13,15 @@ export interface ProductsResponse {
   };
 }
 
-export const getProducts = async (): Promise<ProductsResponse> => {
-  const response = await httpClient.get<ProductsResponse>('/products');
+export const getProducts = async (
+  search: string,
+  signal?: AbortSignal
+): Promise<ProductsResponse> => {
+  const response = await httpClient.get<ProductsResponse>('/products', {
+    params: { search },
+    signal,
+  });
+
   return response.data;
 };
+
