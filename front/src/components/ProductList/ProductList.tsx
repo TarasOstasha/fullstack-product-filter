@@ -10,6 +10,7 @@ import { Image } from '@mantine/core';
 import { Select } from '@mantine/core';
 import { Loader } from '@mantine/core';
 import { Alert } from '@mantine/core';
+import { SearchBar } from '../SearchBar/SearchBar';
 
 import {
   Container,
@@ -87,7 +88,7 @@ export const ProductList = () => {
         </Alert>
       )}
       {loading && <Loader />}
-      <TextInput
+      {/* <TextInput
         placeholder="Search products..."
         value={search}
         onChange={(event) => {
@@ -95,7 +96,14 @@ export const ProductList = () => {
           setPage(1);
         }}
         mb="lg"
-      />
+      /> */}
+      <SearchBar
+        value={search}
+        onChange={(value) => {  
+          setSearch(value);
+          setPage(1);
+        }}
+      />  
       <RangeSlider
         min={10}
         max={5000}
