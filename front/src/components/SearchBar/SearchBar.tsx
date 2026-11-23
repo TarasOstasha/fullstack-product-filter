@@ -20,3 +20,5 @@ export const SearchBar: React.FC<SearchBarProps> = ({ value, onChange }) => {
     />
   );
 };
+
+
