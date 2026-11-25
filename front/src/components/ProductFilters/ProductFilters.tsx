@@ -5,6 +5,7 @@ interface ProductFiltersProps {
   onPriceRangeChange: (value: [number, number]) => void;
   sortBy: string;
   onSortByChange: (value: string) => void;
+  onPriceRangeChangeEnd: (value: [number, number]) => void;
 }
 
 export const ProductFilters: React.FC<ProductFiltersProps> = ({
@@ -12,11 +13,8 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({
   onPriceRangeChange,
   sortBy,
   onSortByChange,
+  onPriceRangeChangeEnd,
 }) => {
-  const handlePriceRangeChange = (value: [number, number]) => {
-    onPriceRangeChange(value);
-  };
-
   const handleSortByChange = (value: string | null) => {
     if (value !== null) {
       onSortByChange(value);
@@ -31,7 +29,9 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({
         max={5000}
         step={10}
         value={priceRange}
-        onChange={handlePriceRangeChange}
+        onChange={onPriceRangeChange}
+        onChangeEnd={onPriceRangeChangeEnd}
+        minRange={0}
       />
       <Select
         label="Sort By"

@@ -4,13 +4,8 @@ import type { Product } from '../../types/product';
 import { useDebouncedValue } from '@mantine/hooks';
 import styles from './ProductList.module.scss';
 import axios from 'axios';
-import { Pagination } from '@mantine/core';
-import { RangeSlider } from '@mantine/core';
-import { Image } from '@mantine/core';
-import { Select } from '@mantine/core';
-import { Loader } from '@mantine/core';
-import { Alert } from '@mantine/core';
 import { SearchBar } from '../SearchBar/SearchBar';
+import { ProductFilters } from '../ProductFilters/ProductFilters';
 
 import {
   Container,
@@ -19,6 +14,7 @@ import {
   Text,
   Title,
   TextInput,
+  Pagination, Image, Loader, Alert
 } from '@mantine/core';
 
 export const ProductList = () => {
@@ -99,40 +95,24 @@ export const ProductList = () => {
       /> */}
       <SearchBar
         value={search}
-        onChange={(value) => {  
+        onChange={(value) => {
           setSearch(value);
           setPage(1);
         }}
-      />  
-      <RangeSlider
-        min={10}
-        max={5000}
-        step={10}
-        value={priceRange}
-        onChange={setPriceRange}
-        onChangeEnd={(value) => {
+      />
+
+      <ProductFilters
+        priceRange={priceRange}
+        onPriceRangeChange={setPriceRange}
+        onPriceRangeChangeEnd={(value) => {
           setAppliedPriceRange(value);
           setPage(1);
         }}
-        minRange={0}
-        mb="xl"
-      />
-      <Select
-        label="Sort products"
-        data={[
-          { value: 'createdAt:desc', label: 'Newest first' },
-          { value: 'price:asc', label: 'Price: Low to High' },
-          { value: 'price:desc', label: 'Price: High to Low' },
-          { value: 'name:asc', label: 'Name: A to Z' },
-        ]}
-        value={sortBy}
-        onChange={(value) => {
-          if (value) {
-            setSortBy(value);
-            setPage(1);
-          }
+        sortBy={sortBy}
+        onSortByChange={(value) => {
+          setSortBy(value);
+          setPage(1);
         }}
-        mb="lg"
       />
       <Title order={1} c="dark" mb="lg">
         Products
