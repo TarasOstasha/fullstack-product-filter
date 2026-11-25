@@ -16,6 +16,7 @@ import {
   TextInput,
   Pagination, Image, Loader, Alert
 } from '@mantine/core';
+import { ProductGrid } from '../ProductGrid/ProductGrid';
 
 export const ProductList = () => {
   const [products, setProducts] = useState<Product[]>([]);
@@ -84,15 +85,6 @@ export const ProductList = () => {
         </Alert>
       )}
       {loading && <Loader />}
-      {/* <TextInput
-        placeholder="Search products..."
-        value={search}
-        onChange={(event) => {
-          setSearch(event.currentTarget.value);
-          setPage(1);
-        }}
-        mb="lg"
-      /> */}
       <SearchBar
         value={search}
         onChange={(value) => {
@@ -114,31 +106,7 @@ export const ProductList = () => {
           setPage(1);
         }}
       />
-      <Title order={1} c="dark" mb="lg">
-        Products
-      </Title>
-      <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="md">
-        {products.map((product) => (
-          <Card
-            key={product.id}
-            shadow="sm"
-            padding="lg"
-            radius="md"
-            withBorder
-          >
-            <Card.Section>
-              <Image
-                src={product.image_url}
-                alt={product.name}
-                h={180}
-                fit="cover"
-              />
-            </Card.Section>
-            <Text mt="md">{product.name}</Text>
-            <Text c="dimmed">${product.price}</Text>
-          </Card>
-        ))}
-      </SimpleGrid>
+      <ProductGrid products={products} />
       <Pagination total={totalPages} value={page} onChange={setPage} mt="xl" />
     </Container>
   );
