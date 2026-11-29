@@ -8,7 +8,7 @@ import { SearchBar } from '../SearchBar/SearchBar';
 import { ProductFilters } from '../ProductFilters/ProductFilters';
 import { useSelector, useDispatch } from 'react-redux';
 import type { RootState, AppDispatch } from '../../store/store';
-import { setSearch } from '../../store/slices/filterSlice';
+import { setSearch, setPage } from '../../store/slices/filterSlice';
 
 import {
   Container,
@@ -26,7 +26,8 @@ export const ProductList = () => {
   const search = useSelector((state: RootState) => state.filters.search);
   const dispatch = useDispatch<AppDispatch>();
   const [debouncedSearch] = useDebouncedValue(search, 400);
-  const [page, setPage] = useState(1);
+  // const [page, setPage] = useState(1);
+  const page = useSelector((state: RootState) => state.filters.page);
   const [totalPages, setTotalPages] = useState(1);
   const [priceRange, setPriceRange] = useState<[number, number]>([10, 5000]);
   const [appliedPriceRange, setAppliedPriceRange] = useState<[number, number]>([
@@ -93,7 +94,6 @@ export const ProductList = () => {
         value={search}
         onChange={(value) => {
           dispatch(setSearch(value));
-          setPage(1);
         }}
       />
 
@@ -102,16 +102,16 @@ export const ProductList = () => {
         onPriceRangeChange={setPriceRange}
         onPriceRangeChangeEnd={(value) => {
           setAppliedPriceRange(value);
-          setPage(1);
+          dispatch(setPage(1));
         }}
         sortBy={sortBy}
         onSortByChange={(value) => {
           setSortBy(value);
-          setPage(1);
+          dispatch(setPage(1));
         }}
       />
       <ProductGrid products={products} />
-      <Pagination total={totalPages} value={page} onChange={setPage} mt="xl" />
+      <Pagination total={totalPages} value={page} onChange={(value) => dispatch(setPage(value))} mt="xl" />
     </Container>
   );
 };
