@@ -1,13 +1,8 @@
 import { useEffect, useState } from 'react';
-import { getProducts } from '../../api/productsApi';
-import type { Product } from '../../types/product';
 import { useDebouncedValue } from '@mantine/hooks';
 import styles from './ProductList.module.scss';
-import axios from 'axios';
 import { SearchBar } from '../SearchBar/SearchBar';
 import { ProductFilters } from '../ProductFilters/ProductFilters';
-import { useSelector, useDispatch } from 'react-redux';
-import type { RootState, AppDispatch } from '../../store/store';
 import {
   setSearch,
   setPage,
@@ -15,77 +10,51 @@ import {
   setAppliedPriceRange,
 } from '../../store/slices/filterSlice';
 
-import {
-  Container,
-  SimpleGrid,
-  Card,
-  Text,
-  Title,
-  TextInput,
-  Pagination,
-  Image,
-  Loader,
-  Alert,
-} from '@mantine/core';
+import { Container, Text, Pagination, Loader, Alert } from '@mantine/core';
 import { ProductGrid } from '../ProductGrid/ProductGrid';
+import { fetchProducts } from '../../store/slices/productsSlice';
+import { useAppDispatch, useAppSelector } from '../../store/hooks';
 
 export const ProductList = () => {
-  const [products, setProducts] = useState<Product[]>([]);
-  const search = useSelector((state: RootState) => state.filters.search);
-  const page = useSelector((state: RootState) => state.filters.page);
-  const sortBy = useSelector((state: RootState) => state.filters.sortBy);
-  const appliedPriceRange = useSelector(
-    (state: RootState) => state.filters.appliedPriceRange,
+  const search = useAppSelector((state) => state.filters.search);
+  const page = useAppSelector((state) => state.filters.page);
+  const sortBy = useAppSelector((state) => state.filters.sortBy);
+  const appliedPriceRange = useAppSelector(
+    (state) => state.filters.appliedPriceRange,
   );
-  const dispatch = useDispatch<AppDispatch>();
+  const dispatch = useAppDispatch();
   const [debouncedSearch] = useDebouncedValue(search, 400);
-
-  const [totalPages, setTotalPages] = useState(1);
-  const [priceRange, setPriceRange] = useState<[number, number]>([10, 5000]);
-  // const [appliedPriceRange, setAppliedPriceRange] = useState<[number, number]>([
-  //   10, 5000,
-  // ]);
-
+  const [priceRange, setPriceRange] =
+    useState<[number, number]>(appliedPriceRange);
   const [sortField, sortOrder] = sortBy.split(':');
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const products = useAppSelector((state) => state.products.products);
+  const totalPages = useAppSelector((state) => state.products.totalPages);
+  const loading = useAppSelector((state) => state.products.loading);
+  const error = useAppSelector((state) => state.products.error);
 
   useEffect(() => {
-    const controller = new AbortController();
+    const promise = dispatch(
+      fetchProducts({
+        search: debouncedSearch,
+        page,
+        minPrice: appliedPriceRange[0],
+        maxPrice: appliedPriceRange[1],
+        sortBy: sortField,
+        order: sortOrder,
+      }),
+    );
 
-    const fetchProducts = async () => {
-      try {
-        setError(null);
-        setLoading(true);
-        const response = await getProducts({
-          search: debouncedSearch,
-          page,
-          minPrice: appliedPriceRange[0],
-          maxPrice: appliedPriceRange[1],
-          sortBy: sortField,
-          order: sortOrder,
-          signal: controller.signal,
-        });
-
-        setProducts(response.data);
-        setTotalPages(response.pagination.totalPages);
-      } catch (error) {
-        if (axios.isCancel(error)) return;
-        console.error('Error fetching products:', error);
-        if (!controller.signal.aborted) {
-          setError('Failed to load products. Please try again.');
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
+    return () => {
+      promise.abort();
     };
-
-    fetchProducts();
-
-    return () => controller.abort();
-  }, [debouncedSearch, page, appliedPriceRange, sortField, sortOrder]);
+  }, [
+    dispatch,
+    debouncedSearch,
+    page,
+    appliedPriceRange,
+    sortField,
+    sortOrder,
+  ]);
 
   console.log(products);
 
