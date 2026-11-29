@@ -6,6 +6,9 @@ import styles from './ProductList.module.scss';
 import axios from 'axios';
 import { SearchBar } from '../SearchBar/SearchBar';
 import { ProductFilters } from '../ProductFilters/ProductFilters';
+import { useSelector, useDispatch } from 'react-redux';
+import type { RootState, AppDispatch } from '../../store/store';
+import { setSearch } from '../../store/slices/filterSlice';
 
 import {
   Container,
@@ -20,7 +23,8 @@ import { ProductGrid } from '../ProductGrid/ProductGrid';
 
 export const ProductList = () => {
   const [products, setProducts] = useState<Product[]>([]);
-  const [search, setSearch] = useState('');
+  const search = useSelector((state: RootState) => state.filters.search);
+  const dispatch = useDispatch<AppDispatch>();
   const [debouncedSearch] = useDebouncedValue(search, 400);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -88,7 +92,7 @@ export const ProductList = () => {
       <SearchBar
         value={search}
         onChange={(value) => {
-          setSearch(value);
+          dispatch(setSearch(value));
           setPage(1);
         }}
       />
