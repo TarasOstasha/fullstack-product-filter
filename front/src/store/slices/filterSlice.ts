@@ -4,16 +4,16 @@ import type {PayloadAction} from '@reduxjs/toolkit';
 interface FilterState {
   search: string;
   page: number;
-//   priceRange: [number, number];
-//   sortBy: string;
+  appliedPriceRange: [number, number];
+  sortBy: string;
 }
 
 
 const initialState: FilterState = {
   search: '',
   page: 1,
-//   priceRange: [10, 5000],
-//   sortBy: 'createdAt:desc',
+  appliedPriceRange: [10, 5000],
+  sortBy: 'createdAt:desc',
 };
 
 
@@ -27,9 +27,17 @@ const filterSlice = createSlice({
     },
     setPage: (state, action: PayloadAction<number>) => {
       state.page = action.payload;
+    },
+    setSortBy: (state, action: PayloadAction<string>) => {
+      state.sortBy = action.payload;
+      state.page = 1;
+    },
+    setAppliedPriceRange: (state, action: PayloadAction<[number, number]>) => {
+      state.appliedPriceRange = action.payload;
+      state.page = 1;
     }
   },
 });
 
-export const { setSearch, setPage } = filterSlice.actions;
+export const { setSearch, setPage, setSortBy, setAppliedPriceRange } = filterSlice.actions;
 export default filterSlice.reducer;

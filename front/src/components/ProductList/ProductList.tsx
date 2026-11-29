@@ -8,7 +8,12 @@ import { SearchBar } from '../SearchBar/SearchBar';
 import { ProductFilters } from '../ProductFilters/ProductFilters';
 import { useSelector, useDispatch } from 'react-redux';
 import type { RootState, AppDispatch } from '../../store/store';
-import { setSearch, setPage } from '../../store/slices/filterSlice';
+import {
+  setSearch,
+  setPage,
+  setSortBy,
+  setAppliedPriceRange,
+} from '../../store/slices/filterSlice';
 
 import {
   Container,
@@ -17,23 +22,30 @@ import {
   Text,
   Title,
   TextInput,
-  Pagination, Image, Loader, Alert
+  Pagination,
+  Image,
+  Loader,
+  Alert,
 } from '@mantine/core';
 import { ProductGrid } from '../ProductGrid/ProductGrid';
 
 export const ProductList = () => {
   const [products, setProducts] = useState<Product[]>([]);
   const search = useSelector((state: RootState) => state.filters.search);
+  const page = useSelector((state: RootState) => state.filters.page);
+  const sortBy = useSelector((state: RootState) => state.filters.sortBy);
+  const appliedPriceRange = useSelector(
+    (state: RootState) => state.filters.appliedPriceRange,
+  );
   const dispatch = useDispatch<AppDispatch>();
   const [debouncedSearch] = useDebouncedValue(search, 400);
-  // const [page, setPage] = useState(1);
-  const page = useSelector((state: RootState) => state.filters.page);
+
   const [totalPages, setTotalPages] = useState(1);
   const [priceRange, setPriceRange] = useState<[number, number]>([10, 5000]);
-  const [appliedPriceRange, setAppliedPriceRange] = useState<[number, number]>([
-    10, 5000,
-  ]);
-  const [sortBy, setSortBy] = useState('createdAt:desc');
+  // const [appliedPriceRange, setAppliedPriceRange] = useState<[number, number]>([
+  //   10, 5000,
+  // ]);
+
   const [sortField, sortOrder] = sortBy.split(':');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -100,18 +112,17 @@ export const ProductList = () => {
       <ProductFilters
         priceRange={priceRange}
         onPriceRangeChange={setPriceRange}
-        onPriceRangeChangeEnd={(value) => {
-          setAppliedPriceRange(value);
-          dispatch(setPage(1));
-        }}
+        onPriceRangeChangeEnd={(value) => dispatch(setAppliedPriceRange(value))}
         sortBy={sortBy}
-        onSortByChange={(value) => {
-          setSortBy(value);
-          dispatch(setPage(1));
-        }}
+        onSortByChange={(value) => dispatch(setSortBy(value))}
       />
       <ProductGrid products={products} />
-      <Pagination total={totalPages} value={page} onChange={(value) => dispatch(setPage(value))} mt="xl" />
+      <Pagination
+        total={totalPages}
+        value={page}
+        onChange={(value) => dispatch(setPage(value))}
+        mt="xl"
+      />
     </Container>
   );
 };
