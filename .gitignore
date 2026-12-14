@@ -29,3 +29,11 @@ Thumbs.db
 !.vscode/extensions.json
 !.vscode/settings.json
 .idea/
+
+
+node_modules/
+.env
+.env.*
+!.env.example
+dist/
+coverage/

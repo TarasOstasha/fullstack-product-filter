@@ -12,50 +12,24 @@ import {
 
 import { Container, Text, Pagination, Loader, Alert } from '@mantine/core';
 import { ProductGrid } from '../ProductGrid/ProductGrid';
-import { fetchProducts } from '../../store/slices/productsSlice';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
+import { useProducts } from '../../hooks/useProducts';
 
 export const ProductList = () => {
-  const search = useAppSelector((state) => state.filters.search);
-  const page = useAppSelector((state) => state.filters.page);
-  const sortBy = useAppSelector((state) => state.filters.sortBy);
-  const appliedPriceRange = useAppSelector(
-    (state) => state.filters.appliedPriceRange,
-  );
-  const dispatch = useAppDispatch();
-  const [debouncedSearch] = useDebouncedValue(search, 400);
-  const [priceRange, setPriceRange] =
-    useState<[number, number]>(appliedPriceRange);
-  const [sortField, sortOrder] = sortBy.split(':');
-  const products = useAppSelector((state) => state.products.products);
-  const totalPages = useAppSelector((state) => state.products.totalPages);
-  const loading = useAppSelector((state) => state.products.loading);
-  const error = useAppSelector((state) => state.products.error);
 
-  useEffect(() => {
-    const promise = dispatch(
-      fetchProducts({
-        search: debouncedSearch,
-        page,
-        minPrice: appliedPriceRange[0],
-        maxPrice: appliedPriceRange[1],
-        sortBy: sortField,
-        order: sortOrder,
-      }),
-    );
-
-    return () => {
-      promise.abort();
-    };
-  }, [
-    dispatch,
-    debouncedSearch,
+  const {
+    search,
     page,
+    sortBy,
     appliedPriceRange,
-    sortField,
-    sortOrder,
-  ]);
+    products,
+    totalPages,
+    loading,
+    error,
+  } = useProducts();
 
+  const dispatch = useAppDispatch();
+  const [priceRange, setPriceRange] = useState<[number, number]>(appliedPriceRange);
   console.log(products);
 
   return (
