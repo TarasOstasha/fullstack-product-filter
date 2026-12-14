@@ -1,4 +1,5 @@
 import { RangeSlider, Select, Stack } from '@mantine/core';
+import { memo } from 'react';
 
 interface ProductFiltersProps {
   priceRange: [number, number];
@@ -8,7 +9,7 @@ interface ProductFiltersProps {
   onPriceRangeChangeEnd: (value: [number, number]) => void;
 }
 
-export const ProductFilters: React.FC<ProductFiltersProps> = ({
+export const ProductFilters: React.FC<ProductFiltersProps> = memo(({
   priceRange,
   onPriceRangeChange,
   sortBy,
@@ -47,4 +48,4 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({
       />
     </Stack>
   );
-};
+});

@@ -14,9 +14,10 @@ import { Container, Text, Pagination, Loader, Alert } from '@mantine/core';
 import { ProductGrid } from '../ProductGrid/ProductGrid';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { useProducts } from '../../hooks/useProducts';
+import { useCallback } from 'react';
+import { useMemo } from 'react';
 
 export const ProductList = () => {
-
   const {
     search,
     page,
@@ -26,11 +27,41 @@ export const ProductList = () => {
     totalPages,
     loading,
     error,
+    averagePrice,
   } = useProducts();
 
   const dispatch = useAppDispatch();
-  const [priceRange, setPriceRange] = useState<[number, number]>(appliedPriceRange);
-  console.log(products);
+  const [priceRange, setPriceRange] =
+    useState<[number, number]>(appliedPriceRange);
+
+  const handleSearchChange = useCallback(
+    (value: string) => {
+      dispatch(setSearch(value));
+    },
+    [dispatch],
+  );
+
+  const handlePriceRangeChangeEnd = useCallback(
+    (value: [number, number]) => {
+      dispatch(setAppliedPriceRange(value));
+    },
+    [dispatch],
+  );
+
+  const handleSortByChange = useCallback(
+    (value: string) => {
+      dispatch(setSortBy(value));
+    },
+    [dispatch],
+  );
+
+  const minPrice = useMemo(() => {
+    console.log('Calculating min price...');
+
+    return products.length > 0
+      ? Math.min(...products.map((product) => Number(product.price)))
+      : 0;
+  }, [products]);
 
   return (
     <Container>
@@ -45,20 +76,21 @@ export const ProductList = () => {
         </Alert>
       )}
       {loading && <Loader />}
-      <SearchBar
-        value={search}
-        onChange={(value) => {
-          dispatch(setSearch(value));
-        }}
-      />
+      <SearchBar value={search} onChange={handleSearchChange} />
 
       <ProductFilters
         priceRange={priceRange}
         onPriceRangeChange={setPriceRange}
-        onPriceRangeChangeEnd={(value) => dispatch(setAppliedPriceRange(value))}
+        onPriceRangeChangeEnd={handlePriceRangeChangeEnd}
         sortBy={sortBy}
-        onSortByChange={(value) => dispatch(setSortBy(value))}
+        onSortByChange={handleSortByChange}
       />
+      <Text size="sm" c="dimmed">
+        Average page price: ${averagePrice.toFixed(2)}
+      </Text>
+      <Text size="sm" c="dimmed">
+        Minimum page price: ${minPrice.toFixed(2)}
+      </Text>
       <ProductGrid products={products} />
       <Pagination
         total={totalPages}

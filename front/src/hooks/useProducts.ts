@@ -2,22 +2,41 @@ import { useEffect } from 'react';
 import { useDebouncedValue } from '@mantine/hooks';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { fetchProducts } from '../store/slices/productsSlice';
+import {
+  selectSearch,
+  selectPage,
+  selectSortBy,
+  selectAppliedPriceRange,
+} from '../store/selectors/filterSelectors';
+import { useState, useCallback } from 'react';
+
+
+import {
+  selectProducts,
+  selectTotalPages,
+  selectLoading,
+  selectError,
+  selectAveragePrice
+} from '../store/selectors/productSelectors';
+
+
 
 export const useProducts = () => {
-  const products = useAppSelector((state) => state.products.products);
-  const totalPages = useAppSelector((state) => state.products.totalPages);
-  const loading = useAppSelector((state) => state.products.loading);
-  const error = useAppSelector((state) => state.products.error);
-  const search = useAppSelector((state) => state.filters.search);
-  const page = useAppSelector((state) => state.filters.page);
-  const sortBy = useAppSelector((state) => state.filters.sortBy);
-  const appliedPriceRange = useAppSelector(
-    (state) => state.filters.appliedPriceRange,
-  );
+  const products = useAppSelector(selectProducts);
+  const totalPages = useAppSelector(selectTotalPages);
+  const loading = useAppSelector(selectLoading);
+  const error = useAppSelector(selectError);
+
+  const search = useAppSelector(selectSearch);
+  const page = useAppSelector(selectPage);
+  const sortBy = useAppSelector(selectSortBy);
+  const appliedPriceRange = useAppSelector(selectAppliedPriceRange);
 
   const dispatch = useAppDispatch();
   const [debouncedSearch] = useDebouncedValue(search, 400);
   const [sortField, sortOrder] = sortBy.split(':');
+
+  const averagePrice = useAppSelector(selectAveragePrice);
 
   useEffect(() => {
     const promise = dispatch(
@@ -52,5 +71,6 @@ export const useProducts = () => {
     totalPages,
     loading,
     error,
+    averagePrice
   };
 };
